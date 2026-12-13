@@ -1,0 +1,232 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam shadowing false
+hide empty members
+
+package "java.lang" {
+    interface Runnable {
+        + run(): void
+    }
+    interface "Comparable<BaseEnemy>" as Comparable {
+        + compareTo(other: BaseEnemy): int
+    }
+}
+
+package "game" {
+    interface Renderable {
+        + draw(graphics: Graphics2D): void
+    }
+    interface Damageable {
+        + takeDamage(amount: double): void
+        + isDead(): boolean
+        + getHp(): double
+        + getMaxHp(): double
+    }
+    class GameWorld <<see UML_game>>
+}
+
+package "protector" {
+    interface TargetingStrategy <<FunctionalInterface>> {
+        + selectTarget(tank: BaseTank, enemies: List<BaseEnemy>): BaseEnemy
+    }
+
+    class FirstOnPathStrategy {
+        + FirstOnPathStrategy()
+        + selectTarget(tank: BaseTank, enemies: List<BaseEnemy>): BaseEnemy
+    }
+
+    class StrongestEnemyStrategy {
+        + StrongestEnemyStrategy()
+        + selectTarget(tank: BaseTank, enemies: List<BaseEnemy>): BaseEnemy
+    }
+
+    class ClosestEnemyStrategy {
+        + ClosestEnemyStrategy()
+        + selectTarget(tank: BaseTank, enemies: List<BaseEnemy>): BaseEnemy
+    }
+
+    abstract class BaseTank {
+        + {static} MAX_LEVEL: int
+        - gridCol: int
+        - gridRow: int
+        - x: int
+        - y: int
+        # world: GameWorld
+        - body: BufferedImage
+        - turret: BufferedImage
+        - targetingStrategy: TargetingStrategy
+        - level: int
+        # angle: double
+        - workerThread: Thread
+        # BaseTank(x: int, y: int, world: GameWorld, imageName: String)
+        # BaseTank(x: int, y: int, world: GameWorld, imageName: String, strategy: TargetingStrategy)
+        + getX(): int
+        + getY(): int
+        + getGridCol(): int
+        + getGridRow(): int
+        + getLevel(): int
+        + canUpgrade(): boolean
+        + getUpgradeCost(): int
+        + getSellValue(): int
+        + upgrade(): boolean
+        + getEffectiveRange(): int
+        + getDamageMultiplier(): double
+        + getTargetingStrategy(): TargetingStrategy
+        + setTargetingStrategy(strategy: TargetingStrategy): void
+        + {abstract} getDisplayName(): String
+        + {abstract} getLevel3Perk(): String
+        + {abstract} getPrice(): int
+        + {abstract} getRange(): int
+        # {abstract} attack(target: BaseEnemy): void
+        + {abstract} drawEffect(graphics: Graphics2D): void
+        + start(): void
+        + stop(): void
+        + run(): void
+        # sleepScaled(baseMs: int): void
+        + isInRange(enemy: BaseEnemy): boolean
+        + distanceTo(enemy: BaseEnemy): double
+        # aim(target: BaseEnemy): void
+        # muzzleX(): int
+        # muzzleY(): int
+        + draw(graphics: Graphics2D): void
+    }
+
+    class SingleTank {
+        + {static} PRICE: int
+        + {static} RANGE: int
+        + {static} DAMAGE: double
+        + SingleTank(x: int, y: int, world: GameWorld)
+        + getDisplayName(): String
+        + getLevel3Perk(): String
+        + getPrice(): int
+        + getRange(): int
+        + getEffectiveRange(): int
+        + getDamageMultiplier(): double
+        + getCooldownMs(): int
+        # attack(target: BaseEnemy): void
+        + drawEffect(graphics: Graphics2D): void
+    }
+
+    class DoubleTank {
+        + {static} PRICE: int
+        + {static} RANGE: int
+        + {static} DAMAGE: double
+        + DoubleTank(x: int, y: int, world: GameWorld)
+        + getDisplayName(): String
+        + getLevel3Perk(): String
+        + getPrice(): int
+        + getRange(): int
+        + getDamageMultiplier(): double
+        + selectSecondaryTarget(primary: BaseEnemy, enemies: List<BaseEnemy>): BaseEnemy
+        # attack(target: BaseEnemy): void
+        + drawEffect(graphics: Graphics2D): void
+    }
+
+    class LaserTank {
+        + {static} PRICE: int
+        + {static} RANGE: int
+        + {static} DAMAGE: double
+        + LaserTank(x: int, y: int, world: GameWorld)
+        + getDisplayName(): String
+        + getLevel3Perk(): String
+        + getPrice(): int
+        + getRange(): int
+        + getDamageMultiplier(): double
+        # attack(target: BaseEnemy): void
+        + drawEffect(graphics: Graphics2D): void
+    }
+
+    class BombTank {
+        + {static} PRICE: int
+        + {static} RANGE: int
+        + {static} DAMAGE: double
+        + {static} BLAST_RADIUS: int
+        + BombTank(x: int, y: int, world: GameWorld)
+        + getDisplayName(): String
+        + getLevel3Perk(): String
+        + getPrice(): int
+        + getRange(): int
+        + getDamageMultiplier(): double
+        + getEffectiveBlastRadius(): int
+        # attack(target: BaseEnemy): void
+        + drawEffect(graphics: Graphics2D): void
+    }
+}
+
+package "enemy" {
+    abstract class BaseEnemy {
+        - x: double
+        - y: double
+        - maxHp: double
+        - hp: double
+        - reward: int
+        - leakDamage: int
+        - speed: double
+        - image: BufferedImage
+        - travelled: double
+        - nextPoint: int
+        # BaseEnemy(hp: double, reward: int, leakDamage: int, speed: double, imageName: String)
+        + setPosition(x: double, y: double): void
+        + getX(): double
+        + getY(): double
+        + getHp(): double
+        + getMaxHp(): double
+        + getReward(): int
+        + getLeakDamage(): int
+        + getSpeed(): double
+        + getTravelled(): double
+        + isDead(): boolean
+        + takeDamage(amount: double): void
+        + move(seconds: double): boolean
+        + draw(graphics: Graphics2D): void
+        + compareTo(other: BaseEnemy): int
+    }
+
+    class NormalEnemy {
+        + {static} BASE_HP: double
+        + {static} REWARD: int
+        + {static} LEAK_DAMAGE: int
+        + {static} SPEED: double
+        + NormalEnemy(hpScale: double)
+    }
+
+    class StrongEnemy {
+        + {static} BASE_HP: double
+        + {static} REWARD: int
+        + {static} LEAK_DAMAGE: int
+        + {static} SPEED: double
+        + StrongEnemy(hpScale: double)
+    }
+
+    class TankEnemy {
+        + {static} BASE_HP: double
+        + {static} REWARD: int
+        + {static} LEAK_DAMAGE: int
+        + {static} SPEED: double
+        + TankEnemy(hpScale: double)
+    }
+}
+
+BaseTank ..|> Runnable
+BaseTank ..|> Renderable
+BaseTank --> "1" GameWorld : world
+BaseTank o--> TargetingStrategy : strategy
+SingleTank --|> BaseTank
+DoubleTank --|> BaseTank
+LaserTank --|> BaseTank
+BombTank --|> BaseTank
+
+FirstOnPathStrategy ..|> TargetingStrategy
+StrongestEnemyStrategy ..|> TargetingStrategy
+ClosestEnemyStrategy ..|> TargetingStrategy
+
+BaseEnemy ..|> Renderable
+BaseEnemy ..|> Damageable
+BaseEnemy ..|> Comparable
+NormalEnemy --|> BaseEnemy
+StrongEnemy --|> BaseEnemy
+TankEnemy --|> BaseEnemy
+@enduml

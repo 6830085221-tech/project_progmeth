@@ -1,0 +1,80 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam shadowing false
+hide members
+
+class Main
+
+package "game" {
+    interface Renderable
+    interface Damageable
+    class GameWorld
+    enum "GameWorld.Difficulty" as Difficulty
+    enum "GameWorld.State" as State
+    enum "GameWorld.TileType" as TileType
+    class GamePanel
+    class Images
+    class SoundManager
+}
+
+package "protector" {
+    interface TargetingStrategy <<FunctionalInterface>>
+    class FirstOnPathStrategy
+    class StrongestEnemyStrategy
+    class ClosestEnemyStrategy
+    abstract class BaseTank
+    class SingleTank
+    class DoubleTank
+    class LaserTank
+    class BombTank
+}
+
+package "enemy" {
+    abstract class BaseEnemy
+    class NormalEnemy
+    class StrongEnemy
+    class TankEnemy
+}
+
+package "java.lang" {
+    interface Runnable
+    interface "Comparable<BaseEnemy>" as Comparable
+}
+
+Main ..> GameWorld : creates
+Main ..> GamePanel : creates
+GamePanel --> GameWorld : renders & controls
+GamePanel ..> Images
+GamePanel ..> SoundManager
+GamePanel ..> BaseTank : creates & inspects
+
+GameWorld +-- Difficulty
+GameWorld +-- State
+GameWorld +-- TileType
+GameWorld "1" o-- "0..*" BaseTank : manages
+GameWorld "1" o-- "0..*" BaseEnemy : spawns & updates
+GameWorld ..> SoundManager
+
+BaseTank ..|> Runnable
+BaseTank ..|> Renderable
+BaseTank --> "1" GameWorld : world
+BaseTank o--> "1" TargetingStrategy : strategy
+SingleTank --|> BaseTank
+DoubleTank --|> BaseTank
+LaserTank --|> BaseTank
+BombTank --|> BaseTank
+
+FirstOnPathStrategy ..|> TargetingStrategy
+StrongestEnemyStrategy ..|> TargetingStrategy
+ClosestEnemyStrategy ..|> TargetingStrategy
+
+BaseEnemy ..|> Renderable
+BaseEnemy ..|> Damageable
+BaseEnemy ..|> Comparable
+NormalEnemy --|> BaseEnemy
+StrongEnemy --|> BaseEnemy
+TankEnemy --|> BaseEnemy
+@enduml

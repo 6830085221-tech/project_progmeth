@@ -1,0 +1,176 @@
+@startuml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam nodesep 25
+skinparam ranksep 35
+skinparam shadowing false
+hide empty members
+
+package "default" {
+    class Main {
+        - Main()
+        + {static} main(args: String[]): void
+    }
+}
+
+package "game" {
+    interface Renderable {
+        + draw(graphics: Graphics2D): void
+    }
+
+    interface Damageable {
+        + takeDamage(amount: double): void
+        + isDead(): boolean
+        + getHp(): double
+        + getMaxHp(): double
+    }
+
+    enum "GameWorld.Difficulty" as Difficulty {
+        EASY
+        NORMAL
+        HARD
+        - displayName: String
+        - startMoney: int
+        - hqMaxHp: int
+        - spawnStart: double
+        - spawnEnd: double
+        - hpScaleEnd: double
+        - rewardMultiplier: double
+        + getDisplayName(): String
+        + getStartMoney(): int
+        + getHqMaxHp(): int
+        + getSpawnStart(): double
+        + getSpawnEnd(): double
+        + getHpScaleEnd(): double
+        + getRewardMultiplier(): double
+    }
+
+    enum "GameWorld.State" as State {
+        PLAYING
+        WON
+        LOST
+    }
+
+    enum "GameWorld.TileType" as TileType {
+        NORMAL
+        BLOCKED
+        PATH
+        HQ
+        - buildable: boolean
+        + isBuildable(): boolean
+    }
+
+    class GameWorld {
+        + {static} MAP_WIDTH: int
+        + {static} MAP_HEIGHT: int
+        + {static} GRID_OFFSET_Y: int
+        + {static} GRID_SIZE: int
+        + {static} GRID_COLS: int
+        + {static} GRID_ROWS: int
+        + {static} MAX_TANKS: int
+        + {static} DURATION: int
+        + {static} PATH: int[][]
+        - grid: TileType[][]
+        - tanks: List<BaseTank>
+        - enemies: List<BaseEnemy>
+        - difficulty: Difficulty
+        - money: int
+        - hqHp: int
+        - state: State
+        - paused: boolean
+        - speedMultiplier: int
+        + GameWorld()
+        + GameWorld(difficulty: Difficulty)
+        + {static} toGridCol(pixelX: int): int
+        + {static} toGridRow(pixelY: int): int
+        + {static} toPixelCenterX(col: int): int
+        + {static} toPixelCenterY(row: int): int
+        + getDifficulty(): Difficulty
+        + getTileType(col: int, row: int): TileType
+        + getTanks(): List<BaseTank>
+        + getEnemies(): List<BaseEnemy>
+        + getMoney(): int
+        + addMoney(amount: int): void
+        + getHqHp(): int
+        + getHqMaxHp(): int
+        + getMaxTanks(): int
+        + getUsedTankSlots(): int
+        + getState(): State
+        + isPlaying(): boolean
+        + isPaused(): boolean
+        + togglePause(): boolean
+        + getSpeedMultiplier(): int
+        + toggleSpeed(): int
+        + placeTank(tank: BaseTank): boolean
+        + upgradeTank(tank: BaseTank): boolean
+        + sellTank(tank: BaseTank): int
+        + canPlace(x: int, y: int): boolean
+        + canPlaceAtCell(col: int, row: int): boolean
+        + getTankAtCell(col: int, row: int): BaseTank
+        + damage(target: BaseEnemy, amount: double): void
+        + update(): void
+        + step(seconds: double): void
+        + shutdown(): void
+        + reset(): void
+        + reset(newDifficulty: Difficulty): void
+    }
+
+    class GamePanel {
+        - world: GameWorld
+        - shopButtons: Rectangle[]
+        - difficultyButtons: Rectangle[]
+        - upgradeButton: Rectangle
+        - strategyButton: Rectangle
+        - sellButton: Rectangle
+        - pauseButton: Rectangle
+        - speedButton: Rectangle
+        - soundButton: Rectangle
+        - restartButton: Rectangle
+        - gameLoopTimer: Timer
+        - selectingDifficulty: boolean
+        - selected: int
+        - inspectedTank: BaseTank
+        - mouse: Point
+        + GamePanel(world: GameWorld)
+        + stopLoop(): void
+        # paintComponent(graphics: Graphics): void
+    }
+
+    class Images {
+        - {static} CACHE: Map<String, BufferedImage>
+        - Images()
+        + {static} load(name: String): BufferedImage
+    }
+
+    class SoundManager {
+        - {static} SOUND_CACHE: Map<String, byte[]>
+        - {static} muted: boolean
+        - SoundManager()
+        + {static} isMuted(): boolean
+        + {static} setMuted(isMuted: boolean): void
+        + {static} toggleMute(): boolean
+        + {static} play(name: String): void
+    }
+}
+
+package "entities (see UML_entities)" {
+    abstract class BaseTank <<see UML_entities>>
+    abstract class BaseEnemy <<see UML_entities>>
+}
+
+Main ..> GameWorld : creates
+Main ..> GamePanel : creates
+GamePanel --> GameWorld : renders & controls
+GamePanel ..> Images : loads sprites
+GamePanel ..> SoundManager : toggles mute
+GamePanel ..> BaseTank : creates & inspects
+GameWorld +-- Difficulty
+GameWorld +-- State
+GameWorld +-- TileType
+GameWorld "1" o-- "0..*" BaseTank : manages
+GameWorld "1" o-- "0..*" BaseEnemy : spawns & updates
+GameWorld ..> SoundManager : plays SFX
+BaseTank ..|> Renderable
+BaseEnemy ..|> Renderable
+BaseEnemy ..|> Damageable
+@enduml
